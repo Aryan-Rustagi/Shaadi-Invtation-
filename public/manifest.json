@@ -1,0 +1,9 @@
+{
+  "name": "Saakshi & Ved — Wedding Invitation",
+  "short_name": "Saakshi & Ved",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#22050A",
+  "theme_color": "#22050A",
+  "orientation": "portrait"
+}

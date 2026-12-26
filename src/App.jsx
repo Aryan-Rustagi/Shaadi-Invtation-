@@ -63,6 +63,46 @@ export default function App() {
     };
   }, []);
 
+  const secondaryUnlockedRef = useRef(false);
+
+  // Request edge-to-edge fullscreen where supported (Android Chrome, Edge, Samsung Internet, desktop).
+  // Browsers require a user gesture, and iOS Safari does not expose Fullscreen API on non-video elements.
+  const requestMobileFullscreen = useCallback(() => {
+    try {
+      const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (el.requestFullscreen) {
+        el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Silently ignore where fullscreen is unavailable
+    }
+  }, []);
+
+  // Unlock secondary track during a user gesture so iOS Safari allows later crossfade playback.
+  const unlockSecondaryAudio = useCallback(() => {
+    const sec = secondaryAudioRef.current;
+    if (!sec || secondaryUnlockedRef.current) return;
+    secondaryUnlockedRef.current = true;
+    const prevVol = sec.volume;
+    sec.volume = 0;
+    const p = sec.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (activeTrackRef.current !== 'secondary') {
+          sec.pause();
+          sec.currentTime = 0;
+        }
+        sec.volume = prevVol;
+      }).catch(() => {
+        secondaryUnlockedRef.current = false;
+        sec.volume = prevVol;
+      });
+    }
+  }, []);
+
   // Audio helpers
   const startMusic = useCallback(() => {
     const el = primaryAudioRef.current;
@@ -101,18 +141,26 @@ export default function App() {
     [musicMuted]
   );
 
-  // Start music cleanly on the guest's first gesture (avoids browser autoplay errors)
+  // Try autoplay immediately (succeeds when browser permits it), and otherwise unlock
+  // both tracks on the guest's very first interaction anywhere on the page.
   useEffect(() => {
+    if (!musicMuted) startMusic();
+
+    const events = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
     const onFirstGesture = () => {
-      if (!musicStarted && !musicMuted) startMusic();
+      if (!musicMuted) {
+        if (!musicStarted) startMusic();
+        unlockSecondaryAudio();
+      }
+      events.forEach((evt) => document.removeEventListener(evt, onFirstGesture));
     };
-    document.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
-    document.addEventListener('keydown', onFirstGesture, { once: true });
+    events.forEach((evt) =>
+      document.addEventListener(evt, onFirstGesture, { passive: true })
+    );
     return () => {
-      document.removeEventListener('pointerdown', onFirstGesture);
-      document.removeEventListener('keydown', onFirstGesture);
+      events.forEach((evt) => document.removeEventListener(evt, onFirstGesture));
     };
-  }, [musicStarted, musicMuted, startMusic]);
+  }, [musicStarted, musicMuted, startMusic, unlockSecondaryAudio]);
 
   // Clear crossfade interval on unmount
   useEffect(() => {
@@ -202,9 +250,13 @@ export default function App() {
     return () => obs.disconnect();
   }, [inviteOpen, crossfadeTo]);
 
-  // Open Invitation → royal curtain reveal → smooth scroll into CoupleIntro
+  // Open Invitation → fullscreen (where supported) + audio unlock + royal curtain reveal → CoupleIntro
   const handleOpenInvitation = useCallback(() => {
-    if (!musicStarted && !musicMuted) startMusic();
+    requestMobileFullscreen();
+    if (!musicMuted) {
+      if (!musicStarted) startMusic();
+      unlockSecondaryAudio();
+    }
     setCurtainActive(true);
     const t1 = setTimeout(() => {
       setInviteOpen(true);
@@ -215,7 +267,7 @@ export default function App() {
       timersRef.current.push(t2);
     }, 1350);
     timersRef.current.push(t1);
-  }, [crossfadeTo, musicMuted, musicStarted, startMusic]);
+  }, [crossfadeTo, musicMuted, musicStarted, requestMobileFullscreen, startMusic, unlockSecondaryAudio]);
 
   const showPetals =
     inviteOpen && (activeSection === 'family' || activeSection === 'ceremonies' || activeSection === 'venue' || activeSection === 'footer');
