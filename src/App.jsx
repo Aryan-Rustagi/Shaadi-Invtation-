@@ -250,6 +250,14 @@ export default function App() {
     return () => obs.disconnect();
   }, [inviteOpen, crossfadeTo]);
 
+  const handleHeroInteract = useCallback(() => {
+    requestMobileFullscreen();
+    if (!musicMuted) {
+      if (!musicStarted) startMusic();
+      unlockSecondaryAudio();
+    }
+  }, [musicMuted, musicStarted, requestMobileFullscreen, startMusic, unlockSecondaryAudio]);
+
   // Open Invitation → fullscreen (where supported) + audio unlock + royal curtain reveal → CoupleIntro
   const handleOpenInvitation = useCallback(() => {
     requestMobileFullscreen();
@@ -298,7 +306,7 @@ export default function App() {
         <InvitationCurtain active={curtainActive} />
 
         <main className="relative z-10 w-full">
-          <OpeningHero onOpen={handleOpenInvitation} />
+          <OpeningHero onOpen={handleOpenInvitation} onInteract={handleHeroInteract} />
           <CoupleIntro />
           <FamilyInvitation />
           <Ceremonies />
