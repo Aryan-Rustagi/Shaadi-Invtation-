@@ -1,0 +1,339 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background-color: #22050a;
+    color: #faf4e6;
+    font-variant-numeric: lining-nums proportional-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Subtle tactile cotton-paper grain across the entire royal velvet stage */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+
+/* Engraved shimmering gold foil text for dark imperial velvet backgrounds */
+.gold-foil-text {
+  background: linear-gradient(
+    118deg,
+    #e9c77b 0%,
+    #fff6dc 24%,
+    #e89a2c 48%,
+    #f7e2a8 72%,
+    #c9a34e 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: foilDrift 8s linear infinite;
+}
+
+@keyframes foilDrift {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+/* Crisp ivory cotton stationery card with fine double antique-gold borders */
+.ivory-card {
+  position: relative;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(201, 163, 78, 0.08), transparent 65%),
+    linear-gradient(180deg, #fffefa 0%, #f9f2e2 100%);
+  border: 1px solid rgba(201, 163, 78, 0.55);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(240, 216, 150, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.ivory-card::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(201, 163, 78, 0.45);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* Razor-fine architectural gold corners with diamond finials */
+.card-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 2;
+}
+.card-corner::after {
+  content: '';
+  position: absolute;
+  width: 4.5px;
+  height: 4.5px;
+  background: #c9a34e;
+  transform: rotate(45deg);
+}
+.card-corner.tl {
+  top: 9px;
+  left: 9px;
+  border-top: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-left: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-radius: 6px 0 0 0;
+}
+.card-corner.tl::after {
+  top: 4px;
+  left: 4px;
+}
+.card-corner.tr {
+  top: 9px;
+  right: 9px;
+  border-top: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-right: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-radius: 0 6px 0 0;
+}
+.card-corner.tr::after {
+  top: 4px;
+  right: 4px;
+}
+.card-corner.bl {
+  bottom: 9px;
+  left: 9px;
+  border-bottom: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-left: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-radius: 0 0 0 6px;
+}
+.card-corner.bl::after {
+  bottom: 4px;
+  left: 4px;
+}
+.card-corner.br {
+  bottom: 9px;
+  right: 9px;
+  border-bottom: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-right: 1.5px solid rgba(168, 125, 40, 0.9);
+  border-radius: 0 0 6px 0;
+}
+.card-corner.br::after {
+  bottom: 4px;
+  right: 4px;
+}
+
+/* Soft breathing amber halo behind ivory stationery cards */
+.royal-aura {
+  position: relative;
+}
+.royal-aura::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 22px;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(232, 150, 31, 0.22),
+    rgba(201, 163, 78, 0.09) 52%,
+    transparent 74%
+  );
+  filter: blur(14px);
+  animation: auraBreath 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes auraBreath {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* Tapered antique-gold hairline rule with centered diamond finial */
+.gold-rule {
+  position: relative;
+  width: 112px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 216, 150, 0.9), transparent);
+}
+.gold-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #f0d896;
+  box-shadow: 0 0 10px rgba(240, 216, 150, 0.85);
+}
+
+.gold-rule-dark {
+  position: relative;
+  width: 96px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 125, 40, 0.85), transparent);
+}
+.gold-rule-dark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #a87d28;
+}
+
+/* Velvet-gold primary opening button sheen */
+.royal-cta-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #8b1e2f 0%, #520e19 56%, #340810 100%);
+  border: 1.25px solid rgba(240, 216, 150, 0.78);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.52),
+    0 0 30px rgba(232, 150, 31, 0.24),
+    inset 0 1px 0 rgba(255, 244, 214, 0.36),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.35);
+}
+.royal-cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    rgba(255, 242, 204, 0.28) 50%,
+    transparent 76%
+  );
+  background-size: 220% 100%;
+  animation: ctaSheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaSheen {
+  0% {
+    background-position: 165% 0;
+  }
+  65%,
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+/* Subtle swaying painted garland.
+   Centring uses the `translate` property and the sway uses `rotate`, so neither
+   depends on `transform` and both survive reduced-motion (animation: none). */
+.toran-sway {
+  translate: -50% 0;
+  transform-origin: 50% 0%;
+  animation: toranBreeze 7s ease-in-out infinite;
+}
+
+@keyframes toranBreeze {
+  0%,
+  100% {
+    rotate: -0.3deg;
+  }
+  50% {
+    rotate: 0.3deg;
+  }
+}
+
+/* Slow ambient antique-gold mandala spin.
+   Centring (`translate`) and spin (`rotate`) are separate from `transform`,
+   which GSAP scroll-scrubs in FamilyInvitation. */
+.mandala-spin {
+  translate: -50% -50%;
+  animation: mandalaSlow 120s linear infinite;
+}
+
+@keyframes mandalaSlow {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Gentle float for the royal elephants. Uses `translate`, so it does not
+   clobber Tailwind's -scale-x-100 mirror on the right-hand elephant. */
+.elephant-float {
+  animation: elephantFloat 3s ease-in-out infinite;
+}
+
+@keyframes elephantFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+/* Subtle ambient audio pulse */
+.audio-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(240, 216, 150, 0.5);
+  animation: audioRing 2.3s ease-out infinite;
+}
+
+@keyframes audioRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-foil-text,
+  .royal-aura::before,
+  .royal-cta-btn::before,
+  .toran-sway,
+  .mandala-spin,
+  .elephant-float,
+  .audio-pulse::after {
+    animation: none !important;
+  }
+}
