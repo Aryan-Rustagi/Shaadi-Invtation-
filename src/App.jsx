@@ -18,6 +18,7 @@ import FamilyInvitation from './components/FamilyInvitation';
 import Ceremonies from './components/Ceremonies';
 import Venue from './components/Venue';
 import Footer from './components/Footer';
+import FolioPage from './components/FolioPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -451,11 +452,21 @@ export default function App() {
 
         <main className="relative z-10 w-full">
           <OpeningHero onOpen={handleOpenInvitation} onInteract={handleHeroInteract} />
-          <CoupleIntro />
-          <FamilyInvitation />
-          <Ceremonies />
-          <Venue />
-          <Footer />
+          <FolioPage isFirst>
+            <CoupleIntro />
+          </FolioPage>
+          <FolioPage>
+            <FamilyInvitation />
+          </FolioPage>
+          <FolioPage>
+            <Ceremonies />
+          </FolioPage>
+          <FolioPage flat>
+            <Venue />
+          </FolioPage>
+          <FolioPage isLast>
+            <Footer />
+          </FolioPage>
         </main>
       </div>
     </MotionConfig>
