@@ -120,7 +120,7 @@ export default function OpeningHero({ onOpen, onInteract }) {
         </p>
 
         <p className="max-w-sm font-serif text-[18px] italic leading-snug text-ivory/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)] sm:text-[20px]">
-          May this sacred union be blessed with love, joy, and togetherness forever and always.
+          Two hearts, two families, one timeless bond — begun beneath divine grace.
         </p>
 
         <motion.button

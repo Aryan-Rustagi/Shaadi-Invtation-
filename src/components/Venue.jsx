@@ -62,19 +62,19 @@ export default function Venue() {
           transition={{ duration: 0.65 }}
           className="font-display text-xs font-semibold tracking-[4.5px] uppercase text-gold-light drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] sm:text-sm"
         >
-          Venue
+          The Venue
         </motion.p>
 
         <MaskReveal delay={0.08}>
           <h2 className="gold-foil-text mt-1.5 font-display text-[clamp(1.9rem,6vw,2.9rem)] font-bold tracking-[0.06em] drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
-            How to Reach
+            Where We Gather
           </h2>
         </MaskReveal>
 
         <div className="gold-rule my-4" />
 
         <p className="mb-8 max-w-md font-serif text-lg italic font-medium leading-relaxed text-ivory/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-xl">
-          Your gracious presence will make this occasion truly special. We look forward to welcoming you.
+          All festivities will be hosted under one roof — we look forward to welcoming you with open hearts.
         </p>
 
         {/* ZERO transform/scale applied to the iframe container so Chrome always paints full tiles cleanly */}

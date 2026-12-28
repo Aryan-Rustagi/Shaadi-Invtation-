@@ -5,28 +5,28 @@ export const WEDDING = {
     short: 'Saakshi weds Ved',
   },
   event: {
-    eyebrow: 'Wedding Invitation',
+    eyebrow: 'Save The Date',
     dateDisplay: '22 January 2027, Friday',
     dateShort: '22 January 2027',
     city: 'Delhi',
     countdownTargetISO: '2027-01-22T20:00:00+05:30',
   },
   hosts: {
-    blessingsLine: 'With the blessings of our parents and family',
-    introLine: 'We cordially invite you to join us on the auspicious occasion of our wedding',
-    note: 'Cordially Invited',
+    blessingsLine: 'By the grace of the Almighty & blessings of our elders',
+    introLine: 'Together with our families, we joyfully invite you to celebrate our union',
+    note: 'Your Presence Is Our Joy',
   },
   family: {
-    eyebrow: 'Cordial Invitation',
-    heading: 'You Are Invited',
+    eyebrow: 'Hosted With Love',
+    heading: 'Royal Invitation',
     grandmother: 'Smt. Bala Rustagi',
     grandfatherNote: 'w/o Late Sh. Roshan Lal Rustagi',
     brideParents: 'Smt. Sandhya Rustagi & Sh. Manu Rustagi',
     inviteText:
-      'cordially invite you to grace the wedding of their beloved granddaughter & daughter',
+      'request the honour of your gracious presence to bless the wedding of their beloved granddaughter & daughter',
     groomParentsPrefix: 'S/o',
     groomParents: 'Smt. Manoj Kumari & Sh. Chandrika Gupta',
-    compliments: 'Warmly inviting all relatives & friends',
+    compliments: 'With warm regards from the entire Rustagi & Gupta families',
   },
   rsvp: {
     heading: 'R.S.V.P.',
@@ -36,7 +36,7 @@ export const WEDDING = {
     {
       num: '01',
       title: 'Barat Arrival',
-      subtitle: 'The Grand Procession',
+      subtitle: 'The Royal Procession',
       dateDisplay: '22 January 2027, Friday',
       timeDisplay: '8:00 PM',
       dateISO: '2027-01-22T20:00:00+05:30',
@@ -45,7 +45,7 @@ export const WEDDING = {
     {
       num: '02',
       title: 'Dinner',
-      subtitle: 'Wedding Feast',
+      subtitle: 'An Evening of Royal Feast',
       dateDisplay: '22 January 2027, Friday',
       timeDisplay: '9:00 PM',
       dateISO: '2027-01-22T21:00:00+05:30',
@@ -54,7 +54,7 @@ export const WEDDING = {
     {
       num: '03',
       title: 'Vidai',
-      subtitle: 'Farewell & Blessings',
+      subtitle: 'Under a Starlit Farewell',
       dateDisplay: '22 January 2027, Friday',
       timeDisplay: 'Taaron ki chhaon mein',
       dateISO: '',
@@ -64,7 +64,7 @@ export const WEDDING = {
   venue: {
     name: 'Vivaan Banquet (Royal Hall)',
     address: 'CBD Ground, Opp. Park Plaza, Karkardooma, Delhi',
-    parkingNote: 'Valet parking available at venue',
+    parkingNote: 'Complimentary valet parking available at the venue',
     mapQuery: 'Vivaan Banquet Royal Hall, CBD Ground, Opp. Park Plaza, Karkardooma, Delhi',
   },
   media: {
@@ -78,7 +78,7 @@ export const WEDDING = {
     mandala: './assets/royal-mandala.webp',
   },
   footer: {
-    blessing: 'Your gracious presence will be our greatest blessing',
+    blessing: 'Your blessings and warm presence will make this celebration truly unforgettable',
   },
 };
 
@@ -102,7 +102,9 @@ export function buildGoogleCalendarUrl(event) {
   const title = encodeURIComponent(
     `${event.title} — ${WEDDING.couple.bride} & ${WEDDING.couple.groom}`
   );
-  const location = encodeURIComponent(event.venueLine || `${WEDDING.venue.name}, ${WEDDING.venue.address}`);
+  const location = encodeURIComponent(
+    event.venueLine || `${WEDDING.venue.name}, ${WEDDING.venue.address}`
+  );
   const details = encodeURIComponent(event.subtitle || event.title);
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(start)}/${fmt(end)}&details=${details}&location=${location}`;
 }

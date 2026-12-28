@@ -90,12 +90,12 @@ export default function Ceremonies() {
           transition={{ duration: 0.65 }}
           className="font-display text-xs font-semibold tracking-[4.5px] uppercase text-gold-light drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] sm:text-sm"
         >
-          Event Details
+          Programme of Events
         </motion.p>
 
         <MaskReveal delay={0.08}>
           <h2 className="gold-foil-text mt-1.5 font-display text-[clamp(2.1rem,7.2vw,3.3rem)] font-bold tracking-[0.06em] drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
-            Ceremonies
+            The Celebrations
           </h2>
         </MaskReveal>
 
@@ -199,7 +199,7 @@ export default function Ceremonies() {
         >
           <div className="gold-rule mb-5 opacity-80" />
           <p className="font-serif text-[18px] italic font-medium leading-relaxed text-ivory/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] sm:text-[20px]">
-            Come share in the laughter, blessings, and warmth of our family as we celebrate the beginning of {WEDDING.couple.bride} &amp; {WEDDING.couple.groom}&rsquo;s forever.
+            Join us for an evening of timeless traditions, music, warmth, and shared laughter as {WEDDING.couple.bride} &amp; {WEDDING.couple.groom} begin their journey together.
           </p>
         </motion.div>
       </div>

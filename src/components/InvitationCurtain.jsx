@@ -38,7 +38,7 @@ export default function InvitationCurtain({ active }) {
               transition={{ delay: 0.15, duration: 0.5 }}
               className="relative z-10 font-display text-[11px] font-semibold tracking-[4px] uppercase text-gold-dark"
             >
-              With Divine Blessings
+              A Sacred Celebration
             </motion.p>
 
             <motion.h2
@@ -47,7 +47,7 @@ export default function InvitationCurtain({ active }) {
               transition={{ delay: 0.25, duration: 0.55 }}
               className="relative z-10 mt-3 font-display text-2xl font-bold tracking-[0.12em] uppercase text-maroon sm:text-3xl"
             >
-              {WEDDING.event.eyebrow}
+              The Wedding Of
             </motion.h2>
 
             <motion.div
