@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Phone } from 'lucide-react';
 import { WEDDING, formatPhone } from '../data/wedding';
 import { useGyroscope } from '../hooks/useGyroscope';
+import { hapticTap } from '../utils/haptics';
 import MaskReveal from './MaskReveal';
 import TiltCard from './TiltCard';
 
@@ -235,6 +236,7 @@ export default function FamilyInvitation() {
                     <a
                       key={raw}
                       href={tel}
+                      onClick={() => hapticTap(12)}
                       className="inline-flex items-center gap-2 rounded-full border border-gold/55 bg-maroon-royal px-5 py-2.5 font-body text-sm font-semibold tracking-wide text-ivory shadow-[0_8px_20px_rgba(34,5,10,0.22)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-maroon-deep"
                     >
                       <Phone className="h-3.5 w-3.5 shrink-0 text-gold-light" strokeWidth={2.1} />

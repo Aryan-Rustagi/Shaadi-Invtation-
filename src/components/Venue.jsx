@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MapPin, Navigation } from 'lucide-react';
 import { WEDDING } from '../data/wedding';
+import { hapticTap } from '../utils/haptics';
 import MaskReveal from './MaskReveal';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -118,6 +119,7 @@ export default function Venue() {
                 href={directionsHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => hapticTap(12)}
                 className="relative z-10 mt-2 inline-flex items-center gap-2 rounded-full border border-gold-light/55 bg-maroon-royal px-7 py-3 font-display text-xs font-semibold tracking-[2px] uppercase text-ivory shadow-[0_10px_24px_rgba(34,5,10,0.28)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-maroon-deep sm:text-sm"
               >
                 <Navigation className="h-4 w-4 text-gold-light" strokeWidth={2} />

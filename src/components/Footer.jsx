@@ -1,5 +1,7 @@
 import { Phone } from 'lucide-react';
 import { WEDDING, formatPhone } from '../data/wedding';
+import { hapticTap } from '../utils/haptics';
+import MonogramSeal from './MonogramSeal';
 
 export default function Footer() {
   return (
@@ -46,6 +48,7 @@ export default function Footer() {
               <a
                 key={raw}
                 href={tel}
+                onClick={() => hapticTap(12)}
                 className="inline-flex items-center gap-1.5 text-gold-pale underline decoration-gold/45 underline-offset-4 transition-colors hover:text-marigold-light"
               >
                 <Phone className="h-3.5 w-3.5" strokeWidth={2} />
@@ -55,9 +58,16 @@ export default function Footer() {
           })}
         </div>
 
-        <p className="mt-10 font-display text-[11px] font-medium tracking-[3px] uppercase text-gold-light/70">
-          With Blessings &nbsp;·&nbsp; Rustagi &amp; Gupta Families
-        </p>
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <MonogramSeal
+            size={74}
+            variant="dark"
+            className="drop-shadow-[0_10px_28px_rgba(0,0,0,0.55)]"
+          />
+          <p className="font-display text-[11px] font-medium tracking-[3px] uppercase text-gold-light/70">
+            With Blessings &nbsp;·&nbsp; Rustagi &amp; Gupta Families
+          </p>
+        </div>
       </div>
     </footer>
   );

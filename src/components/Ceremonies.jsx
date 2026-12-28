@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CalendarPlus, Crown, MapPin, MoonStar, Utensils } from 'lucide-react';
 import { WEDDING, buildGoogleCalendarUrl } from '../data/wedding';
+import { hapticTap } from '../utils/haptics';
 import MaskReveal from './MaskReveal';
 import TiltCard from './TiltCard';
 
@@ -160,6 +161,7 @@ export default function Ceremonies() {
                         href={calUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => hapticTap(12)}
                         className="relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold-light/45 bg-maroon-royal px-3.5 py-2 font-body text-xs font-semibold tracking-wide text-ivory shadow transition-transform duration-200 hover:-translate-y-0.5 hover:bg-maroon-deep md:mt-4 md:px-5 md:py-2.5"
                       >
                         <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-gold-light" strokeWidth={2} />

@@ -5,10 +5,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { WEDDING } from './data/wedding';
 import { requestGyroPermission } from './hooks/useGyroscope';
+import { hapticSeal } from './utils/haptics';
 import RoyalBackdrop from './components/RoyalBackdrop';
+import TouchGoldDust from './components/TouchGoldDust';
 import ScrollProgress from './components/ScrollProgress';
 import Preloader from './components/Preloader';
 import AudioToggle from './components/AudioToggle';
+import AutoScrollToggle from './components/AutoScrollToggle';
 import OpeningHero from './components/OpeningHero';
 import InvitationCurtain from './components/InvitationCurtain';
 import CoupleIntro from './components/CoupleIntro';
@@ -30,6 +33,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('family');
   const [musicStarted, setMusicStarted] = useState(false);
   const [musicMuted, setMusicMuted] = useState(false);
+  const [autoScrollActive, setAutoScrollActive] = useState(false);
 
   const primaryAudioRef = useRef(null);
   const secondaryAudioRef = useRef(null);
@@ -37,6 +41,10 @@ export default function App() {
   const fadeTimerRef = useRef(null);
   const lenisRef = useRef(null);
   const timersRef = useRef([]);
+  const autoScrollStartTimerRef = useRef(null);
+  const autoScrollPosRef = useRef(0);
+  const autoScrollRafRef = useRef(0);
+  const autoScrollRunningRef = useRef(false);
 
   // Quick, clean preloader
   useEffect(() => {
@@ -261,8 +269,165 @@ export default function App() {
     }
   }, [musicMuted, musicStarted, requestMobileFullscreen, startMusic, unlockSecondaryAudio]);
 
-  // Open Invitation → fullscreen (where supported) + gyro permission + audio unlock + royal curtain reveal → CoupleIntro
+  // Smooth auto-scroll engine — glides gently after the invitation opens and stops
+  // instantaneously (0ms ref cancel) the moment the guest touches, scrolls, wheels, or presses a scroll key.
+  const stopAutoScroll = useCallback(() => {
+    autoScrollRunningRef.current = false;
+    if (autoScrollRafRef.current) {
+      cancelAnimationFrame(autoScrollRafRef.current);
+      autoScrollRafRef.current = 0;
+    }
+    if (autoScrollStartTimerRef.current) {
+      clearTimeout(autoScrollStartTimerRef.current);
+      autoScrollStartTimerRef.current = null;
+    }
+    setAutoScrollActive(false);
+  }, []);
+
+  const handleToggleAutoScroll = useCallback(() => {
+    if (autoScrollStartTimerRef.current) {
+      clearTimeout(autoScrollStartTimerRef.current);
+      autoScrollStartTimerRef.current = null;
+    }
+    setAutoScrollActive((prev) => {
+      if (!prev) {
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        if (window.scrollY >= maxScroll - 4) {
+          const introEl = document.getElementById('intro');
+          const restartY = introEl ? introEl.offsetTop : 0;
+          if (lenisRef.current) lenisRef.current.scrollTo(restartY, { immediate: true, force: true });
+          else window.scrollTo(0, restartY);
+          autoScrollPosRef.current = restartY;
+        } else {
+          autoScrollPosRef.current = window.scrollY;
+        }
+      }
+      return !prev;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!inviteOpen) return undefined;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    // Gentle 2.4s pause on Saakshi & Ved before auto-gliding
+    autoScrollStartTimerRef.current = setTimeout(() => {
+      autoScrollStartTimerRef.current = null;
+      autoScrollPosRef.current = window.scrollY;
+      setAutoScrollActive(true);
+    }, 2400);
+
+    return () => {
+      if (autoScrollStartTimerRef.current) {
+        clearTimeout(autoScrollStartTimerRef.current);
+        autoScrollStartTimerRef.current = null;
+      }
+    };
+  }, [inviteOpen]);
+
+  // Cancel pending auto-start or active auto-scroll immediately on any human input
+  useEffect(() => {
+    if (!inviteOpen) return undefined;
+    const scrollKeys = new Set([
+      'ArrowDown',
+      'ArrowUp',
+      'PageDown',
+      'PageUp',
+      'Home',
+      'End',
+      ' ',
+    ]);
+    const isToggleTarget = (target) =>
+      target instanceof Element && Boolean(target.closest('[data-autoscroll-toggle="true"]'));
+
+    const onUserTouchOrPointer = (e) => {
+      if (isToggleTarget(e.target)) return;
+      stopAutoScroll();
+    };
+    const onWheel = () => stopAutoScroll();
+    const onKeyDown = (e) => {
+      if (scrollKeys.has(e.key)) stopAutoScroll();
+    };
+
+    window.addEventListener('touchstart', onUserTouchOrPointer, { passive: true, capture: true });
+    window.addEventListener('pointerdown', onUserTouchOrPointer, { passive: true, capture: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('touchstart', onUserTouchOrPointer, { capture: true });
+      window.removeEventListener('pointerdown', onUserTouchOrPointer, { capture: true });
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [inviteOpen, stopAutoScroll]);
+
+  useEffect(() => {
+    if (!autoScrollActive || !inviteOpen) return undefined;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setAutoScrollActive(false);
+      return undefined;
+    }
+
+    autoScrollRunningRef.current = true;
+    let lastTime = performance.now();
+    // Calm cinematic glide speed in px/second (frame-rate independent for 60/120Hz phones)
+    const speedPxPerSec = 34;
+    autoScrollPosRef.current = window.scrollY;
+
+    const step = (now) => {
+      if (!autoScrollRunningRef.current) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.064);
+      lastTime = now;
+
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (autoScrollPosRef.current >= maxScroll - 1.5) {
+        autoScrollRunningRef.current = false;
+        autoScrollRafRef.current = 0;
+        setAutoScrollActive(false);
+        return;
+      }
+
+      autoScrollPosRef.current = Math.min(
+        maxScroll,
+        autoScrollPosRef.current + speedPxPerSec * dt
+      );
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(autoScrollPosRef.current, {
+          immediate: true,
+          force: true,
+        });
+      } else {
+        window.scrollTo(0, autoScrollPosRef.current);
+      }
+
+      autoScrollRafRef.current = requestAnimationFrame(step);
+    };
+
+    autoScrollRafRef.current = requestAnimationFrame(step);
+    return () => {
+      autoScrollRunningRef.current = false;
+      if (autoScrollRafRef.current) {
+        cancelAnimationFrame(autoScrollRafRef.current);
+        autoScrollRafRef.current = 0;
+      }
+    };
+  }, [autoScrollActive, inviteOpen]);
+
+  // Open Invitation → haptic seal + fullscreen (where supported) + gyro permission + audio unlock + royal curtain reveal → CoupleIntro
   const handleOpenInvitation = useCallback(() => {
+    hapticSeal();
     requestGyroPermission();
     requestMobileFullscreen();
     if (!musicMuted) {
@@ -290,6 +455,9 @@ export default function App() {
         {/* Continuous GPU-accelerated Three.js GLSL royal velvet backdrop */}
         <RoyalBackdrop activeSection={activeSection} showPetals={showPetals} />
 
+        {/* Subtle amber gold-dust burst wherever a guest taps */}
+        <TouchGoldDust />
+
         {/* Whisper-light cotton-paper grain overlay for tactile letterpress finish */}
         <div className="paper-grain" aria-hidden="true" />
 
@@ -301,6 +469,11 @@ export default function App() {
         <audio ref={secondaryAudioRef} src={WEDDING.media.bgMusicSecondary} loop preload="auto" playsInline />
 
         <Preloader visible={loading} progress={progress} />
+        <AutoScrollToggle
+          visible={inviteOpen && !loading}
+          active={autoScrollActive}
+          onToggle={handleToggleAutoScroll}
+        />
         <AudioToggle
           visible={!loading}
           isPlaying={musicStarted}

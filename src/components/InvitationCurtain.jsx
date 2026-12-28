@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { WEDDING } from '../data/wedding';
+import MonogramSeal from './MonogramSeal';
 
 export default function InvitationCurtain({ active }) {
   return (
@@ -32,10 +33,19 @@ export default function InvitationCurtain({ active }) {
               className="pointer-events-none absolute left-1/2 top-1/2 w-[340px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 opacity-[0.14]"
             />
 
+            <motion.div
+              initial={{ opacity: 0, scale: 1.32, rotate: -6 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ delay: 0.08, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 mb-5 drop-shadow-[0_10px_24px_rgba(34,5,10,0.38)]"
+            >
+              <MonogramSeal size={84} variant="light" />
+            </motion.div>
+
             <motion.p
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, duration: 0.5 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
               className="relative z-10 font-display text-[11px] font-semibold tracking-[4px] uppercase text-gold-dark"
             >
               A Sacred Celebration
