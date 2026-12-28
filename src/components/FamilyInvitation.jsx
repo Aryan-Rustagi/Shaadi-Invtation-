@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Phone } from 'lucide-react';
 import { WEDDING, formatPhone } from '../data/wedding';
-import { useGyroscope } from '../hooks/useGyroscope';
+import { useGyroTransform } from '../hooks/useGyroscope';
 import { hapticTap } from '../utils/haptics';
 import MaskReveal from './MaskReveal';
 import TiltCard from './TiltCard';
@@ -13,7 +13,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function FamilyInvitation() {
   const sectionRef = useRef(null);
-  const gyro = useGyroscope();
+  const toranGyroRef = useRef(null);
+  const mandalaGyroRef = useRef(null);
+  const elephantsGyroRef = useRef(null);
+
+  useGyroTransform(toranGyroRef, { x: -10, y: -5 });
+  useGyroTransform(mandalaGyroRef, { x: 18, y: 12 });
+  useGyroTransform(elephantsGyroRef, { x: 11, y: 6 });
 
   useEffect(() => {
     const prefersReduced =
@@ -72,13 +78,6 @@ export default function FamilyInvitation() {
     return () => ctx.revert();
   }, []);
 
-  const toranGyroX = gyro.active ? (-gyro.x * 10).toFixed(2) : 0;
-  const toranGyroY = gyro.active ? (-gyro.y * 5).toFixed(2) : 0;
-  const mandalaGyroX = gyro.active ? (gyro.x * 18).toFixed(2) : 0;
-  const mandalaGyroY = gyro.active ? (gyro.y * 12).toFixed(2) : 0;
-  const elephantGyroX = gyro.active ? (gyro.x * 11).toFixed(2) : 0;
-  const elephantGyroY = gyro.active ? (gyro.y * 6).toFixed(2) : 0;
-
   return (
     <section
       id="family"
@@ -87,11 +86,8 @@ export default function FamilyInvitation() {
     >
       {/* Painted fine-art marigold & rose toran garland (outer layer owns gyro parallax) */}
       <div
+        ref={toranGyroRef}
         aria-hidden="true"
-        style={{
-          transform: `translate3d(${toranGyroX}px, ${toranGyroY}px, 0)`,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
         className="pointer-events-none absolute inset-x-0 top-0 z-10 will-change-transform"
       >
         <img
@@ -103,11 +99,8 @@ export default function FamilyInvitation() {
 
       {/* Glowing gold filigree mandala watermark (outer layer owns gyro parallax) */}
       <div
+        ref={mandalaGyroRef}
         aria-hidden="true"
-        style={{
-          transform: `translate3d(${mandalaGyroX}px, ${mandalaGyroY}px, 0)`,
-          transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
         className="pointer-events-none absolute inset-0 z-0 will-change-transform"
       >
         <img
@@ -119,13 +112,7 @@ export default function FamilyInvitation() {
 
       {/* Mirrored fine-art royal elephants flanking header (outer div owns GSAP scroll parallax) */}
       <div className="family-elephants-parallax relative z-10 mb-5 w-full max-w-3xl">
-        <div
-          style={{
-            transform: `translate3d(${elephantGyroX}px, ${elephantGyroY}px, 0)`,
-            transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-          className="will-change-transform"
-        >
+        <div ref={elephantsGyroRef} className="will-change-transform">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

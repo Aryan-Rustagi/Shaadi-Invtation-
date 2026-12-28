@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MapPin, Navigation } from 'lucide-react';
 import { WEDDING } from '../data/wedding';
-import { useGyroscope } from '../hooks/useGyroscope';
+import { useGyroTransform } from '../hooks/useGyroscope';
 import { hapticTap } from '../utils/haptics';
 import MaskReveal from './MaskReveal';
 
@@ -12,9 +12,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Venue() {
   const sectionRef = useRef(null);
+  const bellsGyroRef = useRef(null);
   const panelRef = useRef(null);
   const panelEntered = useInView(panelRef, { once: true, amount: 0.25 });
-  const gyro = useGyroscope();
+  useGyroTransform(bellsGyroRef, { x: -8, y: -5 });
   const encodedQuery = encodeURIComponent(WEDDING.venue.mapQuery);
   const embedSrc = `https://maps.google.com/maps?q=${encodedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   const directionsHref = `https://maps.google.com/?q=${encodedQuery}`;
@@ -63,9 +64,6 @@ export default function Venue() {
     return () => ctx.revert();
   }, []);
 
-  const bellGyroX = gyro.active ? (-gyro.x * 8).toFixed(2) : 0;
-  const bellGyroY = gyro.active ? (-gyro.y * 5).toFixed(2) : 0;
-
   return (
     <section
       id="venue"
@@ -74,12 +72,9 @@ export default function Venue() {
     >
       {/* Fine-art antique brass temple bells framing upper corners */}
       <div
+        ref={bellsGyroRef}
         aria-hidden="true"
-        style={{
-          transform: `translate3d(${bellGyroX}px, ${bellGyroY}px, 0)`,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between px-3 sm:px-8 md:px-14"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between px-3 will-change-transform sm:px-8 md:px-14"
       >
         <div className="venue-bell-parallax">
           <img

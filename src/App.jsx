@@ -11,7 +11,6 @@ import TouchGoldDust from './components/TouchGoldDust';
 import ScrollProgress from './components/ScrollProgress';
 import Preloader from './components/Preloader';
 import AudioToggle from './components/AudioToggle';
-import AutoScrollToggle from './components/AutoScrollToggle';
 import OpeningHero from './components/OpeningHero';
 import InvitationCurtain from './components/InvitationCurtain';
 import CoupleIntro from './components/CoupleIntro';
@@ -269,8 +268,8 @@ export default function App() {
     }
   }, [musicMuted, musicStarted, requestMobileFullscreen, startMusic, unlockSecondaryAudio]);
 
-  // Smooth auto-scroll engine — glides gently after the invitation opens and stops
-  // instantaneously (0ms ref cancel) the moment the guest touches, scrolls, wheels, or presses a scroll key.
+  // Smooth automatic scroll engine — begins gliding gently after the invitation opens
+  // and stops instantaneously (0ms ref cancel) the moment anyone clicks, taps, touches, wheels, or presses a scroll key.
   const stopAutoScroll = useCallback(() => {
     autoScrollRunningRef.current = false;
     if (autoScrollRafRef.current) {
@@ -284,43 +283,18 @@ export default function App() {
     setAutoScrollActive(false);
   }, []);
 
-  const handleToggleAutoScroll = useCallback(() => {
-    if (autoScrollStartTimerRef.current) {
-      clearTimeout(autoScrollStartTimerRef.current);
-      autoScrollStartTimerRef.current = null;
-    }
-    setAutoScrollActive((prev) => {
-      if (!prev) {
-        const maxScroll = Math.max(
-          0,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
-        if (window.scrollY >= maxScroll - 4) {
-          const introEl = document.getElementById('intro');
-          const restartY = introEl ? introEl.offsetTop : 0;
-          if (lenisRef.current) lenisRef.current.scrollTo(restartY, { immediate: true, force: true });
-          else window.scrollTo(0, restartY);
-          autoScrollPosRef.current = restartY;
-        } else {
-          autoScrollPosRef.current = window.scrollY;
-        }
-      }
-      return !prev;
-    });
-  }, []);
-
   useEffect(() => {
     if (!inviteOpen) return undefined;
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
-    // Gentle 2.4s pause on Saakshi & Ved before auto-gliding
+    // Gentle 2.2s pause on Saakshi & Ved before auto-gliding
     autoScrollStartTimerRef.current = setTimeout(() => {
       autoScrollStartTimerRef.current = null;
       autoScrollPosRef.current = window.scrollY;
       setAutoScrollActive(true);
-    }, 2400);
+    }, 2200);
 
     return () => {
       if (autoScrollStartTimerRef.current) {
@@ -330,7 +304,7 @@ export default function App() {
     };
   }, [inviteOpen]);
 
-  // Cancel pending auto-start or active auto-scroll immediately on any human input
+  // Cancel pending auto-start or active auto-scroll immediately on any click/touch/scroll
   useEffect(() => {
     if (!inviteOpen) return undefined;
     const scrollKeys = new Set([
@@ -342,27 +316,25 @@ export default function App() {
       'End',
       ' ',
     ]);
-    const isToggleTarget = (target) =>
-      target instanceof Element && Boolean(target.closest('[data-autoscroll-toggle="true"]'));
 
-    const onUserTouchOrPointer = (e) => {
-      if (isToggleTarget(e.target)) return;
-      stopAutoScroll();
-    };
-    const onWheel = () => stopAutoScroll();
+    const onUserInteract = () => stopAutoScroll();
     const onKeyDown = (e) => {
       if (scrollKeys.has(e.key)) stopAutoScroll();
     };
 
-    window.addEventListener('touchstart', onUserTouchOrPointer, { passive: true, capture: true });
-    window.addEventListener('pointerdown', onUserTouchOrPointer, { passive: true, capture: true });
-    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onUserInteract, { passive: true, capture: true });
+    window.addEventListener('pointerdown', onUserInteract, { passive: true, capture: true });
+    window.addEventListener('mousedown', onUserInteract, { passive: true, capture: true });
+    window.addEventListener('click', onUserInteract, { passive: true, capture: true });
+    window.addEventListener('wheel', onUserInteract, { passive: true });
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      window.removeEventListener('touchstart', onUserTouchOrPointer, { capture: true });
-      window.removeEventListener('pointerdown', onUserTouchOrPointer, { capture: true });
-      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onUserInteract, { capture: true });
+      window.removeEventListener('pointerdown', onUserInteract, { capture: true });
+      window.removeEventListener('mousedown', onUserInteract, { capture: true });
+      window.removeEventListener('click', onUserInteract, { capture: true });
+      window.removeEventListener('wheel', onUserInteract);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [inviteOpen, stopAutoScroll]);
@@ -379,7 +351,7 @@ export default function App() {
     autoScrollRunningRef.current = true;
     let lastTime = performance.now();
     // Calm cinematic glide speed in px/second (frame-rate independent for 60/120Hz phones)
-    const speedPxPerSec = 34;
+    const speedPxPerSec = 32;
     autoScrollPosRef.current = window.scrollY;
 
     const step = (now) => {
@@ -469,11 +441,6 @@ export default function App() {
         <audio ref={secondaryAudioRef} src={WEDDING.media.bgMusicSecondary} loop preload="auto" playsInline />
 
         <Preloader visible={loading} progress={progress} />
-        <AutoScrollToggle
-          visible={inviteOpen && !loading}
-          active={autoScrollActive}
-          onToggle={handleToggleAutoScroll}
-        />
         <AudioToggle
           visible={!loading}
           isPlaying={musicStarted}

@@ -7,5 +7,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsInlineLimit: 4096,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'lucide-react'],
+          'vendor-motion': ['framer-motion'],
+          'vendor-scroll': ['gsap', 'lenis'],
+          'vendor-three': ['three'],
+        },
+      },
+    },
   },
 });

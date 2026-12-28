@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MailOpen } from 'lucide-react';
 import { WEDDING } from '../data/wedding';
-import { useGyroscope } from '../hooks/useGyroscope';
+import { useGyroTransform } from '../hooks/useGyroscope';
 
 // Warm diya bokeh embers biased to outer edges so Ganesh Ji stays unobstructed
 const HERO_EMBERS = [
@@ -59,11 +59,18 @@ function CornerFiligree({ position }) {
 
 export default function OpeningHero({ onOpen, onInteract }) {
   const videoRef = useRef(null);
+  const videoWrapRef = useRef(null);
+  const topPillRef = useRef(null);
+  const dockRef = useRef(null);
   const prevDesktopRef = useRef(null);
-  const gyro = useGyroscope();
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : false
   );
+
+  // Zero-re-render smoothed gyroscope parallax (scale 1.06 prevents edge reveal when tilting)
+  useGyroTransform(videoWrapRef, { x: -16, y: -12, scale: 1.06 });
+  useGyroTransform(topPillRef, { x: 6, y: 4 });
+  useGyroTransform(dockRef, { x: 9, y: 5 });
 
   useEffect(() => {
     const onResize = () => {
@@ -132,14 +139,6 @@ export default function OpeningHero({ onOpen, onInteract }) {
     };
   }, [isDesktop]);
 
-  // Subtle gyroscope depth offsets (zero impact on desktop when gyro.active is false)
-  const videoX = gyro.active ? (-gyro.x * 16).toFixed(2) : 0;
-  const videoY = gyro.active ? (-gyro.y * 12).toFixed(2) : 0;
-  const topX = gyro.active ? (gyro.x * 6).toFixed(2) : 0;
-  const topY = gyro.active ? (gyro.y * 4).toFixed(2) : 0;
-  const dockX = gyro.active ? (gyro.x * 9).toFixed(2) : 0;
-  const dockY = gyro.active ? (gyro.y * 5).toFixed(2) : 0;
-
   return (
     <section
       id="hero"
@@ -150,11 +149,9 @@ export default function OpeningHero({ onOpen, onInteract }) {
     >
       {/* Overscaled video container so gyroscope tilt never reveals dark edges */}
       <div
+        ref={videoWrapRef}
         aria-hidden="true"
-        style={{
-          transform: `translate3d(${videoX}px, ${videoY}px, 0) scale(1.06)`,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
+        style={{ transform: 'translate3d(0, 0, 0) scale(1.06)' }}
         className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
       >
         <video
@@ -215,10 +212,7 @@ export default function OpeningHero({ onOpen, onInteract }) {
 
       {/* Top minimal blessing pill */}
       <div
-        style={{
-          transform: `translate3d(${topX}px, ${topY}px, 0)`,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
+        ref={topPillRef}
         className="relative z-10 mt-[env(safe-area-inset-top,0px)] will-change-transform"
       >
         <motion.div
@@ -237,10 +231,7 @@ export default function OpeningHero({ onOpen, onInteract }) {
 
       {/* Bottom centered royal dock */}
       <div
-        style={{
-          transform: `translate3d(${dockX}px, ${dockY}px, 0)`,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
+        ref={dockRef}
         className="relative z-10 mb-2 w-full max-w-md pb-[env(safe-area-inset-bottom,0px)] will-change-transform"
       >
         <motion.div

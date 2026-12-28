@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { WEDDING } from '../data/wedding';
-import { useGyroscope } from '../hooks/useGyroscope';
+import { useGyroTransform } from '../hooks/useGyroscope';
 import MaskReveal from './MaskReveal';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,9 +57,12 @@ const rise = {
 
 export default function CoupleIntro() {
   const sectionRef = useRef(null);
-  const gyro = useGyroscope();
+  const portraitGyroRef = useRef(null);
   const targetMs = new Date(WEDDING.event.countdownTargetISO).getTime();
   const [time, setTime] = useState(() => getTimeLeft(targetMs));
+
+  // Zero-re-render smoothed gyroscope depth exclusively on the portrait image
+  useGyroTransform(portraitGyroRef, { x: -12, y: -9, scale: 1.04 });
 
   useEffect(() => {
     const id = setInterval(() => setTime(getTimeLeft(targetMs)), 1000);
@@ -92,10 +95,6 @@ export default function CoupleIntro() {
     return () => ctx.revert();
   }, []);
 
-  // Gentle gyroscope depth exclusively on the portrait image (keeps fade overlay & text locked)
-  const imgGyroX = gyro.active ? (-gyro.x * 12).toFixed(2) : 0;
-  const imgGyroY = gyro.active ? (-gyro.y * 9).toFixed(2) : 0;
-
   return (
     <section
       id="intro"
@@ -105,10 +104,8 @@ export default function CoupleIntro() {
       {/* Couple watercolor image with gentle scroll + gyroscope parallax and velvety dark fade */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div
-          style={{
-            transform: `translate3d(${imgGyroX}px, ${imgGyroY}px, 0) scale(1.04)`,
-            transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
+          ref={portraitGyroRef}
+          style={{ transform: 'translate3d(0, 0, 0) scale(1.04)' }}
           className="absolute inset-0 will-change-transform"
         >
           <img

@@ -67,7 +67,9 @@ export default function RoyalBackdrop({ activeSection, showPetals }) {
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMobile = window.innerWidth < 768;
+    // Cap DPR slightly lower on mobile so mid-range GPUs stay locked at 60fps on the GLSL fbm shader
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
@@ -170,7 +172,6 @@ export default function RoyalBackdrop({ activeSection, showPetals }) {
     }
     const dotTex = new THREE.CanvasTexture(dotCanvas);
 
-    const isMobile = window.innerWidth < 768;
     const dustCount = isMobile ? 75 : 140;
     const dustPos = new Float32Array(dustCount * 3);
     const dustSpeeds = new Float32Array(dustCount);
@@ -270,26 +271,40 @@ export default function RoyalBackdrop({ activeSection, showPetals }) {
 
     let rafId = 0;
     let t = 0;
-    const animate = () => {
+    let lastNow = performance.now();
+    let hidden = document.hidden;
+
+    const animate = (now) => {
+      if (hidden) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
-      t += 0.013;
+      // Delta-time normalization keeps motion speed identical across 60Hz & 120Hz phones
+      const dt = Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+      const frameScale = dt * 60;
+      t += 0.78 * dt;
       uniforms.uTime.value = t;
+
       const gyro = getGyroState();
       const desiredX = gyro.active ? gyro.x * 1.9 : targetX;
       const desiredY = gyro.active ? -gyro.y * 1.25 : targetY;
-      camera.position.x += (desiredX - camera.position.x) * 0.045;
-      camera.position.y += (desiredY - camera.position.y) * 0.045;
+      const camEase = 1 - Math.pow(1 - 0.045, frameScale);
+      const ringEase = 1 - Math.pow(1 - 0.04, frameScale);
+      camera.position.x += (desiredX - camera.position.x) * camEase;
+      camera.position.y += (desiredY - camera.position.y) * camEase;
 
       ringGroup.rotation.z = t * 0.07 + scrollRot;
-      ringGroup.rotation.x += ((gyro.active ? gyro.y * 0.28 : 0) - ringGroup.rotation.x) * 0.04;
-      ringGroup.rotation.y += ((gyro.active ? gyro.x * 0.34 : 0) - ringGroup.rotation.y) * 0.04;
+      ringGroup.rotation.x += ((gyro.active ? gyro.y * 0.28 : 0) - ringGroup.rotation.x) * ringEase;
+      ringGroup.rotation.y += ((gyro.active ? gyro.x * 0.34 : 0) - ringGroup.rotation.y) * ringEase;
       ring1.rotation.y = Math.sin(t * 0.22) * 0.32;
       ring2.rotation.x = Math.cos(t * 0.18) * 0.32;
 
       const dp = dustGeo.attributes.position.array;
       for (let i = 0; i < dustCount; i += 1) {
-        dp[i * 3 + 1] += dustSpeeds[i];
-        dp[i * 3] += Math.sin(t + i) * 0.0024;
+        dp[i * 3 + 1] += dustSpeeds[i] * frameScale;
+        dp[i * 3] += Math.sin(t + i) * 0.0024 * frameScale;
         if (dp[i * 3 + 1] > 12) dp[i * 3 + 1] = -12;
       }
       dustGeo.attributes.position.needsUpdate = true;
@@ -297,11 +312,11 @@ export default function RoyalBackdrop({ activeSection, showPetals }) {
       for (let j = 0; j < petals.length; j += 1) {
         const p = petals[j];
         const d = p.userData;
-        p.position.y -= d.vy;
-        p.position.x += Math.sin(t * d.sway + d.phase) * 0.012;
-        p.rotation.x += d.rx;
-        p.rotation.y += d.ry;
-        p.rotation.z += d.rz;
+        p.position.y -= d.vy * frameScale;
+        p.position.x += Math.sin(t * d.sway + d.phase) * 0.012 * frameScale;
+        p.rotation.x += d.rx * frameScale;
+        p.rotation.y += d.ry * frameScale;
+        p.rotation.z += d.rz * frameScale;
         if (p.position.y < -12) {
           p.position.y = 12;
           p.position.x = d.side * (isMobile ? 3.8 + Math.random() * 4.2 : 7.8 + Math.random() * 8.5);
@@ -311,10 +326,20 @@ export default function RoyalBackdrop({ activeSection, showPetals }) {
       renderer.render(scene, camera);
     };
 
-    if (!prefersReduced) animate();
+    const onVisibility = () => {
+      hidden = document.hidden;
+      if (!hidden && !prefersReduced && !rafId) {
+        lastNow = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    if (!prefersReduced) rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);

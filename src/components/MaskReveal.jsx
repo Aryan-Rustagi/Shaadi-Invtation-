@@ -17,6 +17,7 @@ export default function MaskReveal({ children, delay = 0, duration = 0.85, class
             : { clipPath: 'inset(0% 0% 100% 0%)', y: 18, opacity: 0 }
         }
         transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
+        style={{ willChange: 'clip-path, transform, opacity' }}
       >
         {children}
       </motion.div>
