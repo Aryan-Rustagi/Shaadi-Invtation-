@@ -92,6 +92,7 @@ export default function OpeningHero({ onOpen, onInteract }) {
     const v = videoRef.current;
     if (!v) return undefined;
     let disposed = false;
+    let gestureArmed = false;
 
     v.muted = true;
     v.defaultMuted = true;
@@ -105,19 +106,24 @@ export default function OpeningHero({ onOpen, onInteract }) {
     }
     prevDesktopRef.current = isDesktop;
 
+    const resumeOnGesture = () => {
+      gestureArmed = false;
+      document.removeEventListener('pointerdown', resumeOnGesture);
+      document.removeEventListener('touchstart', resumeOnGesture);
+      if (!disposed) v.play().catch(() => {});
+    };
+
     const attemptPlay = () => {
       if (disposed) return;
       const p = v.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
-          document.addEventListener('pointerdown', resumeOnGesture, { once: true, passive: true });
-          document.addEventListener('touchstart', resumeOnGesture, { once: true, passive: true });
+          if (gestureArmed || disposed) return;
+          gestureArmed = true;
+          document.addEventListener('pointerdown', resumeOnGesture, { passive: true });
+          document.addEventListener('touchstart', resumeOnGesture, { passive: true });
         });
       }
-    };
-
-    const resumeOnGesture = () => {
-      if (!disposed) v.play().catch(() => {});
     };
 
     const onVisibility = () => {

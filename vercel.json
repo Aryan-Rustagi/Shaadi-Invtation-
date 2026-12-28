@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(mp3|webm|jpg|webp)",
+      "source": "/(.*)\\.(mp3|mp4|webm|jpg|webp|png)",
       "headers": [
         {
           "key": "Cache-Control",

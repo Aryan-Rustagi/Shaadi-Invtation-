@@ -55,19 +55,43 @@ const rise = {
   show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] } },
 };
 
-export default function CoupleIntro() {
-  const sectionRef = useRef(null);
-  const portraitGyroRef = useRef(null);
-  const targetMs = new Date(WEDDING.event.countdownTargetISO).getTime();
+function Countdown({ targetISO }) {
+  const [targetMs] = useState(() => new Date(targetISO).getTime());
   const [time, setTime] = useState(() => getTimeLeft(targetMs));
-
-  // Zero-re-render smoothed gyroscope depth exclusively on the portrait image
-  useGyroTransform(portraitGyroRef, { x: -12, y: -9, scale: 1.04 });
 
   useEffect(() => {
     const id = setInterval(() => setTime(getTimeLeft(targetMs)), 1000);
     return () => clearInterval(id);
   }, [targetMs]);
+
+  return (
+    <motion.div
+      variants={rise}
+      className="mt-6 grid w-full max-w-[308px] grid-cols-4 gap-2.5 sm:max-w-[332px] sm:gap-3"
+      aria-label="Countdown to Barat Arrival"
+    >
+      {time.done ? (
+        <div className="col-span-4 rounded-xl border border-gold-light/45 bg-maroon-royal/80 px-4 py-3 font-display text-sm font-semibold tracking-[2px] uppercase text-gold-pale">
+          Today Is The Celebration
+        </div>
+      ) : (
+        <>
+          <CountdownTile value={time.days} label="Days" />
+          <CountdownTile value={time.hours} label="Hours" />
+          <CountdownTile value={time.mins} label="Mins" />
+          <CountdownTile value={time.secs} label="Secs" />
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+export default function CoupleIntro() {
+  const sectionRef = useRef(null);
+  const portraitGyroRef = useRef(null);
+
+  // Zero-re-render smoothed gyroscope depth exclusively on the portrait image
+  useGyroTransform(portraitGyroRef, { x: -12, y: -9, scale: 1.04 });
 
   useEffect(() => {
     const prefersReduced =
@@ -190,24 +214,7 @@ export default function CoupleIntro() {
           {WEDDING.event.city}
         </motion.p>
 
-        <motion.div
-          variants={rise}
-          className="mt-6 grid w-full max-w-[308px] grid-cols-4 gap-2.5 sm:max-w-[332px] sm:gap-3"
-          aria-label="Countdown to Barat Arrival"
-        >
-          {time.done ? (
-            <div className="col-span-4 rounded-xl border border-gold-light/45 bg-maroon-royal/80 px-4 py-3 font-display text-sm font-semibold tracking-[2px] uppercase text-gold-pale">
-              Today Is The Celebration
-            </div>
-          ) : (
-            <>
-              <CountdownTile value={time.days} label="Days" />
-              <CountdownTile value={time.hours} label="Hours" />
-              <CountdownTile value={time.mins} label="Mins" />
-              <CountdownTile value={time.secs} label="Secs" />
-            </>
-          )}
-        </motion.div>
+        <Countdown targetISO={WEDDING.event.countdownTargetISO} />
 
         <motion.p
           variants={rise}

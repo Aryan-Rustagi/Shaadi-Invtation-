@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -13,9 +13,23 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Venue() {
   const sectionRef = useRef(null);
   const bellsGyroRef = useRef(null);
+  const mapWrapRef = useRef(null);
   const panelRef = useRef(null);
   const panelEntered = useInView(panelRef, { once: true, amount: 0.25 });
+  const [mapActive, setMapActive] = useState(false);
   useGyroTransform(bellsGyroRef, { x: -8, y: -5 });
+
+  // Relock map scroll-guard whenever guest taps outside so scrolling stays effortless on phones
+  useEffect(() => {
+    if (!mapActive) return undefined;
+    const onOutside = (e) => {
+      if (mapWrapRef.current && !mapWrapRef.current.contains(e.target)) {
+        setMapActive(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutside, { passive: true });
+    return () => document.removeEventListener('pointerdown', onOutside);
+  }, [mapActive]);
   const encodedQuery = encodeURIComponent(WEDDING.venue.mapQuery);
   const embedSrc = `https://maps.google.com/maps?q=${encodedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   const directionsHref = `https://maps.google.com/?q=${encodedQuery}`;
@@ -125,14 +139,32 @@ export default function Venue() {
         {/* ZERO transform/scale applied to the iframe container so Chrome always paints full tiles cleanly */}
         <div className="royal-aura w-full max-w-2xl">
           <div className="overflow-hidden rounded-[14px] border border-gold/55 bg-ivory-pure shadow-[0_28px_70px_rgba(0,0,0,0.5)]">
-            <div className="relative h-[300px] w-full bg-ivory-warm sm:h-[360px]">
+            <div ref={mapWrapRef} className="relative h-[300px] w-full bg-ivory-warm sm:h-[360px]">
               <iframe
                 title="Vivaan Banquet (Royal Hall) Map"
                 src={embedSrc}
-                className="absolute inset-0 block h-full w-full border-0"
+                className={`absolute inset-0 block h-full w-full border-0 ${
+                  mapActive ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />
+              {!mapActive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap(10);
+                    setMapActive(true);
+                  }}
+                  aria-label="Tap to explore interactive map"
+                  className="absolute inset-0 z-10 flex items-end justify-center bg-transparent p-3 focus:outline-none"
+                >
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-light/60 bg-maroon-deep/85 px-4 py-1.5 font-body text-xs font-semibold tracking-wide text-gold-pale shadow-[0_6px_18px_rgba(0,0,0,0.45)] backdrop-blur-md">
+                    <MapPin className="h-3.5 w-3.5 text-marigold-light" strokeWidth={2} />
+                    <span>Tap to explore map</span>
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* Matching double-hairline antique-gold inner frame, corner finials & one-time foil sweep */}

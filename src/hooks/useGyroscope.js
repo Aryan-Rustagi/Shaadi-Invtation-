@@ -49,7 +49,12 @@ function scheduleStep() {
 
 function handleOrientation(e) {
   if (e.gamma == null || e.beta == null) return;
-  if (state.baseBeta == null) state.baseBeta = e.beta;
+  if (state.baseBeta == null) {
+    state.baseBeta = e.beta;
+  } else {
+    // Gently re-center neutral holding angle when the guest shifts posture
+    state.baseBeta += (e.beta - state.baseBeta) * 0.012;
+  }
 
   target.x = clamp(e.gamma / 28);
   target.y = clamp((e.beta - state.baseBeta) / 28);

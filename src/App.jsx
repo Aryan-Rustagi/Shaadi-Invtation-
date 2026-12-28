@@ -129,21 +129,43 @@ export default function App() {
       const inEl = track === 'secondary' ? secondaryAudioRef.current : primaryAudioRef.current;
       const outEl = track === 'secondary' ? primaryAudioRef.current : secondaryAudioRef.current;
       if (!inEl) return;
-      if (fadeTimerRef.current) clearInterval(fadeTimerRef.current);
-      if (inEl.paused && !musicMuted) {
+      if (fadeTimerRef.current) {
+        clearInterval(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+      }
+
+      if (musicMuted) {
+        if (outEl) {
+          outEl.pause();
+          outEl.volume = 0;
+        }
+        inEl.volume = TARGET_VOL;
+        return;
+      }
+
+      const startInVol = inEl.paused ? 0 : inEl.volume;
+      const startOutVol = outEl && !outEl.paused ? outEl.volume : 0;
+      if (inEl.paused) {
+        inEl.volume = 0;
         inEl.play().catch(() => {});
       }
+
       const steps = 28;
       let i = 0;
       fadeTimerRef.current = setInterval(() => {
         i += 1;
         const t = i / steps;
-        inEl.volume = Math.min(TARGET_VOL, TARGET_VOL * t);
-        if (outEl) outEl.volume = Math.max(0, TARGET_VOL * (1 - t));
+        inEl.volume = Math.min(TARGET_VOL, startInVol + (TARGET_VOL - startInVol) * t);
+        if (outEl && !outEl.paused) {
+          outEl.volume = Math.max(0, startOutVol * (1 - t));
+        }
         if (i >= steps) {
           clearInterval(fadeTimerRef.current);
           fadeTimerRef.current = null;
-          if (outEl) outEl.pause();
+          if (outEl) {
+            outEl.pause();
+            outEl.volume = 0;
+          }
         }
       }, CROSSFADE_MS / steps);
     },
@@ -180,22 +202,36 @@ export default function App() {
   }, []);
 
   const handleToggleAudio = useCallback(() => {
+    const activeEl =
+      activeTrackRef.current === 'secondary' ? secondaryAudioRef.current : primaryAudioRef.current;
+    const otherEl =
+      activeTrackRef.current === 'secondary' ? primaryAudioRef.current : secondaryAudioRef.current;
+
     if (!musicStarted) {
       setMusicMuted(false);
-      const el = primaryAudioRef.current;
-      if (el) {
-        el.muted = false;
-        el.volume = TARGET_VOL;
-        el.play()
+      if (primaryAudioRef.current) primaryAudioRef.current.muted = false;
+      if (secondaryAudioRef.current) secondaryAudioRef.current.muted = false;
+      if (activeEl) {
+        activeEl.volume = TARGET_VOL;
+        activeEl
+          .play()
           .then(() => setMusicStarted(true))
           .catch(() => {});
       }
       return;
     }
+
     setMusicMuted((prev) => {
       const next = !prev;
       if (primaryAudioRef.current) primaryAudioRef.current.muted = next;
       if (secondaryAudioRef.current) secondaryAudioRef.current.muted = next;
+      if (!next && activeEl) {
+        if (otherEl) otherEl.pause();
+        activeEl.volume = TARGET_VOL;
+        if (activeEl.paused) {
+          activeEl.play().catch(() => {});
+        }
+      }
       return next;
     });
   }, [musicStarted]);
@@ -226,7 +262,17 @@ export default function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Recalculate all ScrollTrigger positions once overflow unlocks & web fonts settle
+    const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const refreshTimeout = setTimeout(() => ScrollTrigger.refresh(), 500);
+    const onFontsReady = () => ScrollTrigger.refresh();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(onFontsReady);
+    }
+
     return () => {
+      cancelAnimationFrame(refreshRaf);
+      clearTimeout(refreshTimeout);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
@@ -318,7 +364,13 @@ export default function App() {
       ' ',
     ]);
 
-    const onUserInteract = () => stopAutoScroll();
+    const isAudioToggle = (target) =>
+      target instanceof Element && Boolean(target.closest('[data-audio-toggle="true"]'));
+
+    const onUserInteract = (e) => {
+      if (e && isAudioToggle(e.target)) return;
+      stopAutoScroll();
+    };
     const onKeyDown = (e) => {
       if (scrollKeys.has(e.key)) stopAutoScroll();
     };
@@ -409,10 +461,19 @@ export default function App() {
     }
     setCurtainActive(true);
     const t1 = setTimeout(() => {
+      // Unlock overflow BEFORE scrollIntoView so iOS Safari & Android Chrome never ignore it
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
       setInviteOpen(true);
       crossfadeTo('secondary');
       const introEl = document.getElementById('intro');
       if (introEl) introEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      requestAnimationFrame(() => {
+        if (introEl && window.scrollY < introEl.offsetTop - 40) {
+          introEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+        ScrollTrigger.refresh();
+      });
       const t2 = setTimeout(() => setCurtainActive(false), 120);
       timersRef.current.push(t2);
     }, 1350);

@@ -8,6 +8,7 @@ export default function AudioToggle({ visible, isPlaying, isMuted, onToggle }) {
   return (
     <button
       type="button"
+      data-audio-toggle="true"
       onClick={() => {
         hapticTap(10);
         onToggle();
