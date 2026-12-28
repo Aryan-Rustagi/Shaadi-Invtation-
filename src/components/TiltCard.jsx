@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useInView, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
 import { useGyroscope } from '../hooks/useGyroscope';
 
 const MAX_TILT = 2.5;
 const MAX_GYRO_TILT = 3.2;
 
 export default function TiltCard({ children, className = '' }) {
+  const outerRef = useRef(null);
   const ref = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const hasEntered = useInView(outerRef, { once: true, amount: 0.28 });
   const gyro = useGyroscope();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -62,7 +64,7 @@ export default function TiltCard({ children, className = '' }) {
   const showSheen = hovered || (!canHover() && gyro.active && !isReducedMotion());
 
   return (
-    <div style={{ perspective: '1100px' }} className={className}>
+    <div ref={outerRef} style={{ perspective: '1100px' }} className={className}>
       <motion.div
         ref={ref}
         onPointerMove={handleMove}
@@ -76,6 +78,23 @@ export default function TiltCard({ children, className = '' }) {
         className="relative h-full w-full will-change-transform"
       >
         {children}
+
+        {/* One-time diagonal gold-foil candlelight sweep on first scroll into view */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[14px]"
+        >
+          {hasEntered && !isReducedMotion() && (
+            <motion.div
+              initial={{ x: '-130%', opacity: 0 }}
+              animate={{ x: '130%', opacity: [0, 0.95, 0.95, 0] }}
+              transition={{ duration: 1.45, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="foil-sweep-bar"
+            />
+          )}
+        </div>
+
+        {/* Continuous interactive glare sheen on hover / gyro tilt */}
         <motion.div
           aria-hidden="true"
           style={{ background: sheen }}

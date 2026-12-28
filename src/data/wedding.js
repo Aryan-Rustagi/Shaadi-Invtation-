@@ -78,6 +78,8 @@ export const WEDDING = {
     elephant: './assets/royal-elephant.webp',
     toran: './assets/royal-toran.webp',
     mandala: './assets/royal-mandala.webp',
+    bell: './assets/royal-bell.webp',
+    diya: './assets/royal-diya.webp',
   },
   footer: {
     blessing: 'Your blessings and warm presence will make this celebration truly unforgettable',

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MapPin, Navigation } from 'lucide-react';
 import { WEDDING } from '../data/wedding';
+import { useGyroscope } from '../hooks/useGyroscope';
 import { hapticTap } from '../utils/haptics';
 import MaskReveal from './MaskReveal';
 
@@ -11,9 +12,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Venue() {
   const sectionRef = useRef(null);
+  const panelRef = useRef(null);
+  const panelEntered = useInView(panelRef, { once: true, amount: 0.25 });
+  const gyro = useGyroscope();
   const encodedQuery = encodeURIComponent(WEDDING.venue.mapQuery);
   const embedSrc = `https://maps.google.com/maps?q=${encodedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   const directionsHref = `https://maps.google.com/?q=${encodedQuery}`;
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     const prefersReduced =
@@ -37,10 +44,27 @@ export default function Venue() {
           },
         }
       );
+      gsap.fromTo(
+        '.venue-bell-parallax',
+        { y: -6 },
+        {
+          y: 18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.1,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
+
+  const bellGyroX = gyro.active ? (-gyro.x * 8).toFixed(2) : 0;
+  const bellGyroY = gyro.active ? (-gyro.y * 5).toFixed(2) : 0;
 
   return (
     <section
@@ -48,6 +72,31 @@ export default function Venue() {
       ref={sectionRef}
       className="relative z-10 flex w-full flex-col items-center justify-center overflow-hidden px-4 py-24 text-center sm:px-6 md:py-32"
     >
+      {/* Fine-art antique brass temple bells framing upper corners */}
+      <div
+        aria-hidden="true"
+        style={{
+          transform: `translate3d(${bellGyroX}px, ${bellGyroY}px, 0)`,
+          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between px-3 sm:px-8 md:px-14"
+      >
+        <div className="venue-bell-parallax">
+          <img
+            src={WEDDING.media.bell}
+            alt=""
+            className="bell-sway h-auto w-[46px] drop-shadow-[0_12px_22px_rgba(0,0,0,0.58)] sm:w-[68px] md:w-[86px]"
+          />
+        </div>
+        <div className="venue-bell-parallax">
+          <img
+            src={WEDDING.media.bell}
+            alt=""
+            className="bell-sway-alt h-auto w-[46px] -scale-x-100 drop-shadow-[0_12px_22px_rgba(0,0,0,0.58)] sm:w-[68px] md:w-[86px]"
+          />
+        </div>
+      </div>
+
       <img
         src={WEDDING.media.mandala}
         alt=""
@@ -91,8 +140,20 @@ export default function Venue() {
               />
             </div>
 
-            {/* Matching double-hairline antique-gold inner frame & corner finials on lower address panel */}
-            <div className="relative flex flex-col items-center gap-3 bg-gradient-to-b from-ivory-pure to-ivory px-7 py-8 text-center sm:px-10">
+            {/* Matching double-hairline antique-gold inner frame, corner finials & one-time foil sweep */}
+            <div
+              ref={panelRef}
+              className="relative flex flex-col items-center gap-3 overflow-hidden bg-gradient-to-b from-ivory-pure to-ivory px-7 py-8 text-center sm:px-10"
+            >
+              {panelEntered && !prefersReduced && (
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ x: '-130%', opacity: 0 }}
+                  animate={{ x: '130%', opacity: [0, 0.9, 0.9, 0] }}
+                  transition={{ duration: 1.45, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="foil-sweep-bar z-20"
+                />
+              )}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-[9px] rounded-[8px] border border-gold/45"

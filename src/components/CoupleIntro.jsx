@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { WEDDING } from '../data/wedding';
+import { useGyroscope } from '../hooks/useGyroscope';
 import MaskReveal from './MaskReveal';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function getTimeLeft(targetMs) {
   const diff = targetMs - Date.now();
@@ -51,6 +56,8 @@ const rise = {
 };
 
 export default function CoupleIntro() {
+  const sectionRef = useRef(null);
+  const gyro = useGyroscope();
   const targetMs = new Date(WEDDING.event.countdownTargetISO).getTime();
   const [time, setTime] = useState(() => getTimeLeft(targetMs));
 
@@ -59,22 +66,57 @@ export default function CoupleIntro() {
     return () => clearInterval(id);
   }, [targetMs]);
 
+  useEffect(() => {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !sectionRef.current) return undefined;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.intro-portrait-scrub',
+        { y: -22, scale: 1.07 },
+        {
+          y: 26,
+          scale: 1.0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.15,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Gentle gyroscope depth exclusively on the portrait image (keeps fade overlay & text locked)
+  const imgGyroX = gyro.active ? (-gyro.x * 12).toFixed(2) : 0;
+  const imgGyroY = gyro.active ? (-gyro.y * 9).toFixed(2) : 0;
+
   return (
     <section
       id="intro"
+      ref={sectionRef}
       className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-end overflow-hidden bg-maroon-deep text-center md:justify-center"
     >
-      {/* Couple watercolor image with soft velvety dark fade */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <motion.img
-          src={WEDDING.media.introImage}
-          alt={`${WEDDING.couple.bride} and ${WEDDING.couple.groom}`}
-          initial={{ scale: 1.07 }}
-          whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 2.1, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-y-0 left-0 h-full w-full object-cover object-top md:w-1/2"
-        />
+      {/* Couple watercolor image with gentle scroll + gyroscope parallax and velvety dark fade */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div
+          style={{
+            transform: `translate3d(${imgGyroX}px, ${imgGyroY}px, 0) scale(1.04)`,
+            transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className="absolute inset-0 will-change-transform"
+        >
+          <img
+            src={WEDDING.media.introImage}
+            alt={`${WEDDING.couple.bride} and ${WEDDING.couple.groom}`}
+            className="intro-portrait-scrub absolute inset-y-0 left-0 h-full w-full object-cover object-top will-change-transform md:w-1/2"
+          />
+        </div>
         <div
           className="absolute inset-0 md:hidden"
           style={{

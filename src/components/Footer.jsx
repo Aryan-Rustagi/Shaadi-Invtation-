@@ -59,11 +59,39 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-4">
-          <MonogramSeal
-            size={74}
-            variant="dark"
-            className="drop-shadow-[0_10px_28px_rgba(0,0,0,0.55)]"
-          />
+          <div className="flex items-end justify-center gap-5 sm:gap-8">
+            <div className="relative flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="diya-aura pointer-events-none absolute -top-2 h-14 w-14 rounded-full bg-[radial-gradient(circle,rgba(255,196,77,0.42),rgba(232,132,26,0.12)_55%,transparent_76%)] blur-md"
+              />
+              <img
+                src={WEDDING.media.diya}
+                alt=""
+                aria-hidden="true"
+                className="relative z-10 h-auto w-[46px] drop-shadow-[0_8px_18px_rgba(0,0,0,0.55)] sm:w-[58px]"
+              />
+            </div>
+
+            <MonogramSeal
+              size={78}
+              variant="dark"
+              className="drop-shadow-[0_10px_28px_rgba(0,0,0,0.55)]"
+            />
+
+            <div className="relative flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="diya-aura pointer-events-none absolute -top-2 h-14 w-14 rounded-full bg-[radial-gradient(circle,rgba(255,196,77,0.42),rgba(232,132,26,0.12)_55%,transparent_76%)] blur-md"
+              />
+              <img
+                src={WEDDING.media.diya}
+                alt=""
+                aria-hidden="true"
+                className="relative z-10 h-auto w-[46px] -scale-x-100 drop-shadow-[0_8px_18px_rgba(0,0,0,0.55)] sm:w-[58px]"
+              />
+            </div>
+          </div>
           <p className="font-display text-[11px] font-medium tracking-[3px] uppercase text-gold-light/70">
             With Blessings &nbsp;·&nbsp; Rustagi &amp; Gupta Families
           </p>
