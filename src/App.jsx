@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { WEDDING } from './data/wedding';
+import { requestGyroPermission } from './hooks/useGyroscope';
 import RoyalBackdrop from './components/RoyalBackdrop';
 import ScrollProgress from './components/ScrollProgress';
 import Preloader from './components/Preloader';
@@ -148,6 +149,7 @@ export default function App() {
 
     const events = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
     const onFirstGesture = () => {
+      requestGyroPermission();
       if (!musicMuted) {
         if (!musicStarted) startMusic();
         unlockSecondaryAudio();
@@ -251,6 +253,7 @@ export default function App() {
   }, [inviteOpen, crossfadeTo]);
 
   const handleHeroInteract = useCallback(() => {
+    requestGyroPermission();
     requestMobileFullscreen();
     if (!musicMuted) {
       if (!musicStarted) startMusic();
@@ -258,8 +261,9 @@ export default function App() {
     }
   }, [musicMuted, musicStarted, requestMobileFullscreen, startMusic, unlockSecondaryAudio]);
 
-  // Open Invitation → fullscreen (where supported) + audio unlock + royal curtain reveal → CoupleIntro
+  // Open Invitation → fullscreen (where supported) + gyro permission + audio unlock + royal curtain reveal → CoupleIntro
   const handleOpenInvitation = useCallback(() => {
+    requestGyroPermission();
     requestMobileFullscreen();
     if (!musicMuted) {
       if (!musicStarted) startMusic();

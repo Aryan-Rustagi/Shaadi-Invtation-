@@ -69,7 +69,9 @@ export const WEDDING = {
   },
   media: {
     heroVideoDesktop: './desktop_arti.webm',
+    heroVideoDesktopMp4: './desktop_arti.mp4',
     heroVideoMobile: './mobile_arti.webm',
+    heroVideoMobileMp4: './mobile_arti.mp4',
     introImage: './image1.jpg',
     bgMusicPrimary: './ganesh_mantra.mp3',
     bgMusicSecondary: './wedding_song.mp3',

@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Phone } from 'lucide-react';
 import { WEDDING, formatPhone } from '../data/wedding';
+import { useGyroscope } from '../hooks/useGyroscope';
 import MaskReveal from './MaskReveal';
 import TiltCard from './TiltCard';
 
@@ -11,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function FamilyInvitation() {
   const sectionRef = useRef(null);
+  const gyro = useGyroscope();
 
   useEffect(() => {
     const prefersReduced =
@@ -69,30 +71,60 @@ export default function FamilyInvitation() {
     return () => ctx.revert();
   }, []);
 
+  const toranGyroX = gyro.active ? (-gyro.x * 10).toFixed(2) : 0;
+  const toranGyroY = gyro.active ? (-gyro.y * 5).toFixed(2) : 0;
+  const mandalaGyroX = gyro.active ? (gyro.x * 18).toFixed(2) : 0;
+  const mandalaGyroY = gyro.active ? (gyro.y * 12).toFixed(2) : 0;
+  const elephantGyroX = gyro.active ? (gyro.x * 11).toFixed(2) : 0;
+  const elephantGyroY = gyro.active ? (gyro.y * 6).toFixed(2) : 0;
+
   return (
     <section
       id="family"
       ref={sectionRef}
       className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 pb-24 pt-28 text-center sm:px-6 md:pt-36"
     >
-      {/* Painted fine-art marigold & rose toran garland */}
-      <img
-        src={WEDDING.media.toran}
-        alt=""
+      {/* Painted fine-art marigold & rose toran garland (outer layer owns gyro parallax) */}
+      <div
         aria-hidden="true"
-        className="toran-sway family-toran-parallax pointer-events-none absolute left-1/2 top-0 z-10 h-auto max-h-[124px] w-[min(100%,1280px)] object-contain object-top drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)]"
-      />
+        style={{
+          transform: `translate3d(${toranGyroX}px, ${toranGyroY}px, 0)`,
+          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 will-change-transform"
+      >
+        <img
+          src={WEDDING.media.toran}
+          alt=""
+          className="toran-sway family-toran-parallax pointer-events-none absolute left-1/2 top-0 h-auto max-h-[124px] w-[min(100%,1280px)] object-contain object-top drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)]"
+        />
+      </div>
 
-      {/* Glowing gold filigree mandala watermark */}
-      <img
-        src={WEDDING.media.mandala}
-        alt=""
+      {/* Glowing gold filigree mandala watermark (outer layer owns gyro parallax) */}
+      <div
         aria-hidden="true"
-        className="mandala-spin family-mandala-scrub pointer-events-none absolute left-1/2 top-1/2 z-0 w-[520px] max-w-[96vw] brightness-125 md:w-[760px]"
-      />
+        style={{
+          transform: `translate3d(${mandalaGyroX}px, ${mandalaGyroY}px, 0)`,
+          transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+      >
+        <img
+          src={WEDDING.media.mandala}
+          alt=""
+          className="mandala-spin family-mandala-scrub pointer-events-none absolute left-1/2 top-1/2 w-[520px] max-w-[96vw] brightness-125 md:w-[760px]"
+        />
+      </div>
 
       {/* Mirrored fine-art royal elephants flanking header (outer div owns GSAP scroll parallax) */}
       <div className="family-elephants-parallax relative z-10 mb-5 w-full max-w-3xl">
+        <div
+          style={{
+            transform: `translate3d(${elephantGyroX}px, ${elephantGyroY}px, 0)`,
+            transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className="will-change-transform"
+        >
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -125,6 +157,7 @@ export default function FamilyInvitation() {
             className="elephant-float pointer-events-none h-auto w-[clamp(72px,20vw,146px)] shrink-0 -scale-x-100 drop-shadow-[0_10px_24px_rgba(0,0,0,0.6)]"
           />
         </motion.div>
+        </div>
       </div>
 
       <div className="gold-rule relative z-10 mb-7" />

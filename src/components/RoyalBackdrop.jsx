@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import gsap from 'gsap';
+import { getGyroState } from '../hooks/useGyroscope';
 
 // Unified deep imperial maroon velvet palettes — 100% high contrast at every scroll pixel
 const PALETTES = {
@@ -273,10 +274,15 @@ export default function RoyalBackdrop({ activeSection, showPetals }) {
       rafId = requestAnimationFrame(animate);
       t += 0.013;
       uniforms.uTime.value = t;
-      camera.position.x += (targetX - camera.position.x) * 0.035;
-      camera.position.y += (targetY - camera.position.y) * 0.035;
+      const gyro = getGyroState();
+      const desiredX = gyro.active ? gyro.x * 1.9 : targetX;
+      const desiredY = gyro.active ? -gyro.y * 1.25 : targetY;
+      camera.position.x += (desiredX - camera.position.x) * 0.045;
+      camera.position.y += (desiredY - camera.position.y) * 0.045;
 
       ringGroup.rotation.z = t * 0.07 + scrollRot;
+      ringGroup.rotation.x += ((gyro.active ? gyro.y * 0.28 : 0) - ringGroup.rotation.x) * 0.04;
+      ringGroup.rotation.y += ((gyro.active ? gyro.x * 0.34 : 0) - ringGroup.rotation.y) * 0.04;
       ring1.rotation.y = Math.sin(t * 0.22) * 0.32;
       ring2.rotation.x = Math.cos(t * 0.18) * 0.32;
 
